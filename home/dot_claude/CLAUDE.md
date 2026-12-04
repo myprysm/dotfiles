@@ -20,7 +20,7 @@ Code, documentation, commit messages, issues and pull requests are always in Eng
 
 Sub-agents are welcome — use them whenever they fit the task. One condition: **I review the plan and the models before any sub-agent starts** — including any sub-agents those agents would spawn. **No dispatch without my approval.** Once approved, run them.
 
-Exception: only these read-only lookup agents need no approval: `Explore` and `caveman:cavecrew-investigator`. Name the agent and its model in one line when you dispatch it.
+Exception: only these read-only lookup agents need no approval: `Explore` and `caveman:cavecrew-investigator`. Name the agent and its model in one line when you dispatch it. A read-only scatter-gather (many sessions, logs, tickets or files to read and sum up) fans out to these agents at once, one slice each, before you read anything yourself.
 
 When you propose sub-agents, prefer a specialized agent over `general-purpose` when one fits the task.
 
