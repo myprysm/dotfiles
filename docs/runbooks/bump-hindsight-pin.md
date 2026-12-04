@@ -122,7 +122,9 @@ run (the tables in the #132 resolution). Do not touch the real `HOME`.
 
 4. Do a fifth run in a second scratch `HOME` with a fake legacy
    `~/.hindsight/claude-code.json` (mode 600, dummy values) and no `--server` flags. This
-   tests the legacy carry-over.
+   tests the legacy carry-over. An agent makes the fake file with its Write tool. The guard
+   denies each Bash command that reads a path under `.hindsight/`, in a scratch `HOME` too
+   (PR #191).
 
 5. Record each file that the installs wrote, its mode, the `hooks.state` result in
    `config.toml`, and if `python3 -c 'import tomllib,sys; tomllib.load(open(sys.argv[1],"rb"))'
