@@ -43,4 +43,8 @@ closed (#141). A "~" stays as typed: the runtime expands it in optInPaths.
        server and cost about 27 s in the prompt hook before its recall fallback
        (#127). */ -}}
 {{- $_ := set $live "autoInject" "recall" -}}
+{{- /* 0.9.1 lowered the runtime default from 7000 to 5000 ms. Recalls against
+       this server often take over 4 s: on the first sessions after the bump,
+       2 of 4 failed at 5001 ms (#191). */ -}}
+{{- $_ := set $live "injectTimeoutMs" 7000 -}}
 {{ toPrettyJson $live }}

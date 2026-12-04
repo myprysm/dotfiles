@@ -61,6 +61,11 @@ Look at these items:
 - New environment variables and new config keys. Read the README section "Reference". The
   modify template `home/private_dot_hindsight/modify_private_coding-agent.json` sets keys by
   name, for example the five `pages` names. A renamed key stops that setting.
+- The changed defaults of the keys that the template does not set. A key that the template
+  leaves out takes the new default. 0.9.1 lowered `DEFAULT_INJECT_TIMEOUT_MS` from `7e3` to
+  `5e3`, and the check of that bump reported "the defaults keep the 0.8.0 behaviour" (#191).
+  Compare the `DEFAULT_` constants: `rg -o 'DEFAULT_[A-Z_]+ = [^;,]+' dist/claude-hook.js`
+  in each version.
 - Writes inside `~/.hindsight/coding-agents/`. The external is `exact = true`, so the next
   apply removes a file that the runtime writes there. In 0.8.0 only `.update-check.json`
   (when `autoUpdate` is on) and `.workspace-mcp.json` (TraeCode only) go there. If a new
@@ -253,5 +258,7 @@ without an agent.
 10. **Prompt-hook latency** (operator). After a second prompt in a new session, this prints no
     credential and no prompt text:
     `jq -c 'select(.event | test("inject_recall|reflect")) | {ts, event, harness, ms}' ~/.hindsight/coding-agents-logs/diag.jsonl | tail`.
-    Expect `inject_recall` entries under 7000 ms (`injectTimeoutMs`) and no `reflect_failed`.
+    Expect `inject_recall` entries under 7000 ms (`injectTimeoutMs`, set by the modify
+    template) and no `reflect_failed`. An `inject_recall_failed` at about 5001 ms means the
+    runtime default applies, not the template value (#191).
     The automatic reflect timed out at 20 s on every session against this server (#127).
