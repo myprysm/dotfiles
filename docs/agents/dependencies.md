@@ -222,12 +222,16 @@ rg -n '<pattern>' <path>
 
 ```sh
 git fetch origin "pull/$N/head"
-[ "$(git rev-parse FETCH_HEAD)" = "$SHA" ] || echo "head moved: stop"
+[ "$(git ls-remote origin "refs/pull/$N/head" | cut -f1)" = "$SHA" ] || echo "head moved: stop"
 WT=$(mktemp -d)/pr-$N
 git worktree add --detach "$WT" "$SHA"
 # … the check of the class, in "$WT" …
 git worktree remove --force "$WT"
 ```
+
+Do not compare `FETCH_HEAD` with `$SHA`. The agents of one `/deps` run share the repo, so
+`FETCH_HEAD` can hold the head of the PR of another agent. In one run, the agent of PR #191
+read the head of PR #192 there.
 
 ### Go module check
 
@@ -266,19 +270,28 @@ Then load the old archive and the new archive, one after the other, in the same 
 E=$(mktemp -d)
 SCR="$E/home"
 for R in <old> <new>; do
-  rm -rf "$SCR" && mkdir -p "$SCR/.config"
+  mkdir -p "$SCR/.config"
   cp ~/.zshrc "$SCR/.zshrc"
   cp -R ~/.config/zsh "$SCR/.config/zsh"
   cp -R ~/.oh-my-zsh "$SCR/.oh-my-zsh"
   D="$SCR/<target of the entry, for example .oh-my-zsh/custom/plugins/zsh-autosuggestions>"
-  rm -rf "$D" && mkdir -p "$D"
+  [ -e "$D" ] && mv "$D" "$E/live-$R"
+  mkdir -p "$D"
   curl -fsSL "https://github.com/<owner>/<repo>/archive/$R.tar.gz" | tar -xz -C "$D" --strip-components=1
   # .oh-my-zsh entry only: cp -R ~/.oh-my-zsh/custom/. "$D/custom/"
   time (HOME="$SCR" zsh -i -c exit 2>"$E/$R.err")
+  mv "$SCR" "$E/run-$R"
 done
 diff "$E/<old>.err" "$E/<new>.err"
 rm -rf "$E"
 ```
+
+The loop moves each tree aside with `mv` and removes nothing until the end. The harness
+blocked `rm -rf "$SCR"` inside the loop as a dangerous removal (PR #196, PR #202). It let
+`rm -rf "$E"` through, with `$E` set from `mktemp -d`.
+
+`time` is a zsh keyword here. It prints one line on stderr that ends with `total`. It prints
+no `real` line, so `time (…) | rg real` prints nothing (PR #202).
 
 A stderr line that only the new archive prints, or a clearly slower startup, fails the check.
 Do not judge the exit code: in the scratch `HOME`, `zsh -i -c exit` exited 1 with the old
@@ -385,3 +398,8 @@ git worktree remove "$LAND"
 
 If the push is rejected because `main` moved, remove `$LAND`, do the squash again on the new
 `origin/main`, and run the safe-to-land check again (#181).
+
+The permission classifier can deny the push. In one run it let four pushes of `main` through
+and denied the push of PR #191. When it denies the push, do not push another way. Keep
+`$LAND` and leave the PR open. In the report, give the squash SHA and the base it sits on,
+and put `$LAND` in `Left:` for the operator's push.

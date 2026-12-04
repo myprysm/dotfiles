@@ -172,6 +172,13 @@ item for this run. Relaunch no agent for it. It goes to the final `Left:` with t
 
 An agent that ends without a table: its item is `no report` in the final `Left:`.
 
+A report whose push was denied leaves a signed squash in its `land-<n>` worktree. The go
+still covers that landing, but not a push by the orchestrator: the classifier denied it once
+already. Give the operator `! git -C <land-<n>> push origin HEAD:main`. When `main` has moved
+past the squash's base, first rebase the squash in that worktree onto `origin/main`, check
+`%G?` = `G`, and run the safe-to-land check of the class again. After the push, close the PR
+with the Landing comment and remove the worktree.
+
 ## 7. Apply pass
 
 After the last report, apply on WSL, then on the Mac, as #171 decides. The apply runs on

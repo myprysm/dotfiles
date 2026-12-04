@@ -73,7 +73,13 @@ a fact to report, never a step to do.
 2. When the Renovate PR of that branch is not open, start one Renovate run with
    `gh workflow run renovate.yml`. The go on the pin covers this one run. Poll for the PR of
    the branch for at most 10 minutes. When no PR is open at the end, report the pin as
-   "pending: no PR yet" and stop.
+   "pending: no PR yet" and stop. Poll with this shape. An empty output means no PR yet.
+   `--jq '.[0] | …'` prints `null null` when no PR is open, so a `-n` test on it ends the
+   poll at once:
+
+   ```sh
+   gh pr list --head "$B" --state open --json number,headRefOid --jq '.[] | "\(.number) \(.headRefOid)"'
+   ```
 3. Take the head SHA of the open PR as the SHA of the brief. Then go on by class:
    - A kubeone pin, or a major of any other class (for example ansible 14.x): run workflow
      steps 1 to 10 on the PR. The pin is non-routine, so step 4 reads the changelog. Step 5
