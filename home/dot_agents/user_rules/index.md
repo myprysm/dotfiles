@@ -10,5 +10,8 @@ The Operator writes these rules by hand. Each rule has its own file.
 
 - `always/test-email-addresses.md` — never ask for a new mailbox for a test; plus-address
   the Operator's own address.
+- `always/investigate-before-concluding.md` — when something breaks, read the changelogs of
+  the tool chain and search issues for the exact error before concluding or proposing a bug
+  report.
 
 ## Scoped
